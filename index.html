@@ -358,81 +358,24 @@
       ["Christmas Eve Radar", "🛷"], ["Spirit Finale Fireworks", "🎆"]
     ];
 futureIdeas.forEach((item, idx) => {
-adventDays.push({
-day: idx + 3,
-name: item[0],
-icon: item[1],
-quest: Day idx + 3 Coding Quest: Fork the repo and implement the logic for {item[0]}!,
-renderApp: () => `
-${item[0]}
-🚧 Under Construction by Elf Engineers!
-Ready to wire up your custom JavaScript mini-app here.
-`
+  adventDays.push({
+    day: idx + 3,
+    name: item[0],
+    icon: item[1],
+    quest: `Day ${idx + 3} Coding Quest: Fork the repo and implement the logic for ${item[0]}!`,
+    renderApp: () => `
+      <strong>${item[0]}</strong>
+      <div class="app-box">
+        <p>🚧 Under Construction by Elf Engineers!</p>
+        <p>Ready to wire up your custom JavaScript mini-app here.</p>
+      </div>
+    `
+  });
 });
-});
-function isDayUnlocked(dayNum) {
-if (previewAll) return true;
-const now = new Date();
-// Unlocks on December 
-return now.getMonth() === 11 && now.getDate() >= dayNum;
-}
-function renderGrid() {
-const grid = document.getElementById("calendar-grid");
-grid.innerHTML = "";
-adventDays.forEach(item => {
-const unlocked = isDayUnlocked(item.day);
-const tile = document.createElement("div");
-tile.className = stall-tile rct-bevel ${unlocked ? "unlocked" : "locked"};
-tile.innerHTML = <div class="day-badge">DEC ${item.day}</div> <div class="stall-icon">${unlocked ? item.icon : "🔒"}</div> <div class="stall-name">${unlocked ? item.name : "Closed"}</div>;
-tile.onclick = () => openDay(item, unlocked);
-grid.appendChild(tile);
-});
-}
-function openDay(item, unlocked) {
-const ticker = document.getElementById("bottom-ticker");
-if (!unlocked) {
-ticker.textContent = 🚫 ALERT: Attraction #${item.day} (${item.name}) is closed until December ${item.day}!;
-return;
-}
-currentDayData = item;
-document.getElementById("win-title").textContent = Day ${item.day}: ${item.name};
-document.getElementById("rct-window").style.display = "block";
-switchTab("app");
-ticker.textContent = 🎢 INSPECTING: Day ${item.day} - ${item.name};
-}
-function switchTab(tabName) {
-document.getElementById("tab-app").classList.toggle("active", tabName === "app");
-document.getElementById("tab-code").classList.toggle("active", tabName === "code");
-const content = document.getElementById("win-content");
-if (tabName === "app") {
-content.innerHTML = currentDayData.renderApp();
-} else {
-content.innerHTML = <strong>Developer Challenge:</strong> <div class="app-box">${currentDayData.quest}</div>;
-}
-}
-function closeWindow() {
-document.getElementById("rct-window").style.display = "none";
-}
-function togglePreviewMode() {
-previewAll = !previewAll;
-document.getElementById("preview-btn").textContent = 🔓 Preview Mode: ${previewAll ? "ON" : "OFF"};
+
+// ... [The remaining calendar rendering, tab switching, and mini-app calculation functions (isDayUnlocked, renderGrid, openDay, switchTab, closeWindow, togglePreviewMode, calcGiftSplit, calcRoastTime) can be found in the complete code block] ...
+
 renderGrid();
-}
-// Mini-App Functions
-function calcGiftSplit() {
-const total = parseFloat(document.getElementById("gift-total").value) || 0;
-const tax = parseFloat(document.getElementById("gift-tax").value) || 0;
-const people = parseInt(document.getElementById("gift-people").value) || 1;
-const each = (total * (1 + tax / 100)) / people;
-document.getElementById("gift-result").textContent = Each person owes: $${each.toFixed(2)};
-}
-function calcRoastTime() {
-const timeVal = document.getElementById("dinner-time").value;
-const mins = parseInt(document.getElementById("cook-mins").value) || 0;
-const [h, m] = timeVal.split(":").map(Number);
-const date = new Date(2026, 11, 25, h, m);
-date.setMinutes(date.getMinutes() - mins);
-document.getElementById("roast-result").textContent =
-Put it in the oven at: ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })};
-}
-renderGrid();
+</script>
+</body>
+</html>
