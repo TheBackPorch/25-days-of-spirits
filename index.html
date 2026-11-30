@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>North Pole Tycoon - 25 Days of Code</title>
+  <title>North Pole Tycoon - 25 Days of Spirits</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23214240'/%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='none' stroke='%23e8b923' stroke-width='3'/%3E%3Cpolygon points='32,8 35,16 44,16 37,21 39,29 32,24 25,29 27,21 20,16 29,16' fill='%23e8b923'/%3E%3Cpolygon points='32,20 46,36 38,36 49,50 15,50 26,36 18,36' fill='%233ca355'/%3E%3Crect x='28' y='50' width='8' height='8' fill='%236e4726'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23214240'/%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='none' stroke='%23e8b923' stroke-width='3'/%3E%3Cpolygon points='32,8 35,16 44,16 37,21 39,29 32,24 25,29 27,21 20,16 29,16' fill='%23e8b923'/%3E%3Cpolygon points='32,20 46,36 38,36 49,50 15,50 26,36 18,36' fill='%233ca355'/%3E%3Crect x='28' y='50' width='8' height='8' fill='%236e4726'/%3E%3C/svg%3E" />
   <style>
     :root {
       --rct-teal: #3b6e6c;
@@ -25,16 +27,16 @@
     body {
       margin: 0;
       background-color: #1c2e26;
-      background-image: 
+      background-image:
         radial-gradient(#2d4a3e 15%, transparent 16%),
         radial-gradient(#243b31 15%, transparent 16%);
       background-size: 32px 32px;
       background-position: 0 0, 16px 16px;
       color: #111;
       overflow-x: hidden;
+      padding-bottom: 40px;
     }
 
-    /* RCT Bevel Utility */
     .rct-bevel {
       border-top: 2px solid var(--rct-grey-light);
       border-left: 2px solid var(--rct-grey-light);
@@ -51,6 +53,79 @@
       background: #6f7982;
     }
 
+    /* 3.8-Second Boot Screen */
+    #boot-screen {
+      position: fixed;
+      inset: 0;
+      background: #14221c;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .boot-box {
+      width: 440px;
+      max-width: 95vw;
+      border: 2px solid #000;
+      box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.75);
+    }
+
+    .boot-header {
+      background: var(--rct-teal);
+      color: #fff;
+      padding: 6px 10px;
+      font-weight: bold;
+      font-size: 14px;
+      border-bottom: 2px solid #000;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .boot-body {
+      padding: 18px;
+      text-align: center;
+      background: var(--rct-grey);
+    }
+
+    .boot-logo {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      background: var(--rct-teal-dark);
+      padding: 10px;
+      border: 2px solid #000;
+      margin-bottom: 12px;
+      text-shadow: 2px 2px 0 #000;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 22px;
+      padding: 2px;
+      margin: 12px 0 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(
+        90deg,
+        #2e8b57,
+        #2e8b57 12px,
+        #3cb371 12px,
+        #3cb371 16px
+      );
+      transition: width 0.1s linear;
+    }
+
+    #boot-status {
+      font-size: 12px;
+      font-weight: bold;
+      color: #111;
+    }
+
     /* Top Toolbar */
     #top-bar {
       display: flex;
@@ -63,6 +138,8 @@
       font-weight: bold;
       font-size: 14px;
       box-shadow: 0 3px 0 rgba(0,0,0,0.4);
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .toolbar-btn {
@@ -84,7 +161,7 @@
       border-bottom: 2px solid var(--rct-teal-light);
     }
 
-    /* Isometric Park Grid */
+    /* Park Grid */
     #park-container {
       max-width: 1000px;
       margin: 24px auto;
@@ -253,7 +330,6 @@
       cursor: pointer;
     }
 
-    /* Bottom Ticker */
     #bottom-ticker {
       position: fixed;
       bottom: 0;
@@ -263,6 +339,7 @@
       padding: 5px 12px;
       font-size: 13px;
       border-top: 2px solid var(--rct-grey);
+      z-index: 50;
     }
 
     @media (max-width: 650px) {
@@ -271,6 +348,24 @@
   </style>
 </head>
 <body>
+
+  <!-- 3.8-Second Boot Overlay -->
+  <div id="boot-screen">
+    <div class="boot-box rct-bevel">
+      <div class="boot-header">
+        <span>North Pole Tycoon (1999 Edition)</span>
+        <span>v1.25</span>
+      </div>
+      <div class="boot-body">
+        <div class="boot-logo">🎄 NORTH POLE TYCOON 🎢</div>
+        <div style="font-size: 12px; margin-bottom: 6px;">Hand-Rolled Holiday Operations Engine</div>
+        <div class="progress-track rct-inset">
+          <div class="progress-fill" id="boot-fill"></div>
+        </div>
+        <div id="boot-status">Initializing snowy terrain tiles...</div>
+      </div>
+    </div>
+  </div>
 
   <div id="top-bar">
     <div>🎄 NORTH POLE TYCOON (1999)</div>
@@ -285,7 +380,6 @@
     <div id="calendar-grid"></div>
   </div>
 
-  <!-- RCT Floating Window -->
   <div id="rct-window" class="rct-bevel">
     <div class="window-header">
       <span id="win-title">Attraction #1</span>
@@ -303,10 +397,39 @@
   </div>
 
   <script>
+    // 3.8-second boot animation
+    (function runBootSequence() {
+      const fill = document.getElementById("boot-fill");
+      const status = document.getElementById("boot-status");
+      const screen = document.getElementById("boot-screen");
+      const messages = [
+        "Initializing snowy terrain tiles...",
+        "Hiring cheerful elf mechanics...",
+        "Calibrating hot cocoa dispensers...",
+        "Opening park gates for December!"
+      ];
+      const totalMs = 3800;
+      const start = performance.now();
+
+      function tick(now) {
+        const elapsed = now - start;
+        const pct = Math.min(100, (elapsed / totalMs) * 100);
+        fill.style.width = pct + "%";
+        const msgIdx = Math.min(messages.length - 1, Math.floor((pct / 100) * messages.length));
+        status.textContent = messages[msgIdx];
+
+        if (elapsed < totalMs) {
+          requestAnimationFrame(tick);
+        } else {
+          screen.style.display = "none";
+        }
+      }
+      requestAnimationFrame(tick);
+    })();
+
     let previewAll = false;
     let currentDayData = null;
 
-    // Sample days with real-life usable utilities + code quests
     const adventDays = [
       {
         day: 1,
@@ -346,7 +469,6 @@
       }
     ];
 
-    // Fill Days 3-25 placeholders ready for your custom apps
     const futureIdeas = [
       ["Secret Santa Matcher", "🎅"], ["Airport Buffer Calc", "✈️"], ["White Elephant Tracker", "🎲"],
       ["Wrapping Paper Estimator", "📏"], ["Hot Cocoa Ratio Lab", "☕"], ["Holiday Tip Calculator", "💵"],
@@ -357,25 +479,102 @@
       ["Winter Tire PSI Adjuster", "🚗"], ["Guest Bed Allocator", "🛏️"], ["Ugly Sweater Voter", "🧶"],
       ["Christmas Eve Radar", "🛷"], ["Spirit Finale Fireworks", "🎆"]
     ];
-futureIdeas.forEach((item, idx) => {
-  adventDays.push({
-    day: idx + 3,
-    name: item[0],
-    icon: item[1],
-    quest: `Day ${idx + 3} Coding Quest: Fork the repo and implement the logic for ${item[0]}!`,
-    renderApp: () => `
-      <strong>${item[0]}</strong>
-      <div class="app-box">
-        <p>🚧 Under Construction by Elf Engineers!</p>
-        <p>Ready to wire up your custom JavaScript mini-app here.</p>
-      </div>
-    `
-  });
-});
 
-// ... [The remaining calendar rendering, tab switching, and mini-app calculation functions (isDayUnlocked, renderGrid, openDay, switchTab, closeWindow, togglePreviewMode, calcGiftSplit, calcRoastTime) can be found in the complete code block] ...
+    futureIdeas.forEach((item, idx) => {
+      adventDays.push({
+        day: idx + 3,
+        name: item[0],
+        icon: item[1],
+        quest: `Day ${idx + 3} Coding Quest: Fork the repo and implement the logic for ${item[0]}!`,
+        renderApp: () => `
+          <strong>${item[0]}</strong>
+          <div class="app-box">
+            <p>🚧 Under Construction by Elf Engineers!</p>
+            <p>Ready to wire up your custom JavaScript mini-app here.</p>
+          </div>
+        `
+      });
+    });
 
-renderGrid();
-</script>
+    function isDayUnlocked(dayNum) {
+      if (previewAll) return true;
+      const now = new Date();
+      return now.getMonth() === 11 && now.getDate() >= dayNum;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("calendar-grid");
+      grid.innerHTML = "";
+      adventDays.forEach(item => {
+        const unlocked = isDayUnlocked(item.day);
+        const tile = document.createElement("div");
+        tile.className = `stall-tile rct-bevel ${unlocked ? "unlocked" : "locked"}`;
+        tile.innerHTML = `
+          <div class="day-badge">DEC ${item.day}</div>
+          <div class="stall-icon">${unlocked ? item.icon : "🔒"}</div>
+          <div class="stall-name">${unlocked ? item.name : "Closed"}</div>
+        `;
+        tile.onclick = () => openDay(item, unlocked);
+        grid.appendChild(tile);
+      });
+    }
+
+    function openDay(item, unlocked) {
+      const ticker = document.getElementById("bottom-ticker");
+      if (!unlocked) {
+        ticker.textContent = `🚫 ALERT: Attraction #${item.day} (${item.name}) is closed until December ${item.day}!`;
+        return;
+      }
+      currentDayData = item;
+      document.getElementById("win-title").textContent = `Day ${item.day}: ${item.name}`;
+      document.getElementById("rct-window").style.display = "block";
+      switchTab("app");
+      ticker.textContent = `🎢 INSPECTING: Day ${item.day} - ${item.name}`;
+    }
+
+    function switchTab(tabName) {
+      document.getElementById("tab-app").classList.toggle("active", tabName === "app");
+      document.getElementById("tab-code").classList.toggle("active", tabName === "code");
+      const content = document.getElementById("win-content");
+      if (tabName === "app") {
+        content.innerHTML = currentDayData.renderApp();
+      } else {
+        content.innerHTML = `
+          <strong>Developer Challenge:</strong>
+          <div class="app-box">${currentDayData.quest}</div>
+        `;
+      }
+    }
+
+    function closeWindow() {
+      document.getElementById("rct-window").style.display = "none";
+    }
+
+    function togglePreviewMode() {
+      previewAll = !previewAll;
+      document.getElementById("preview-btn").textContent = `🔓 Preview Mode: ${previewAll ? "ON" : "OFF"}`;
+      renderGrid();
+    }
+
+    function calcGiftSplit() {
+      const total = parseFloat(document.getElementById("gift-total").value) || 0;
+      const tax = parseFloat(document.getElementById("gift-tax").value) || 0;
+      const people = parseInt(document.getElementById("gift-people").value) || 1;
+      const each = (total * (1 + tax / 100)) / people;
+      document.getElementById("gift-result").textContent = `Each person owes: $${each.toFixed(2)}`;
+    }
+
+    function calcRoastTime() {
+      const timeVal = document.getElementById("dinner-time").value;
+      const mins = parseInt(document.getElementById("cook-mins").value) || 0;
+      const [h, m] = timeVal.split(":").map(Number);
+      const date = new Date(2026, 11, 25, h, m);
+      date.setMinutes(date.getMinutes() - mins);
+      document.getElementById("roast-result").textContent =
+        `Put it in the oven at: ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    }
+
+    renderGrid();
+  </script>
 </body>
 </html>
